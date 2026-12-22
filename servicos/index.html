@@ -647,7 +647,10 @@ const WHATSAPP = "5581985357559";
     $("#w-more").innerHTML = all.length > W.limit ? `<button class="lnk" type="button" id="w-morebtn">Ver mais trabalhos${W.seg ? " do segmento" : ""} ↓</button>` : ""; });
 
   /* ---------- serviços / contato ---------- */
-  $("#svc-list").innerHTML = SERVICOS.map((s, i) => { const ex = TRABALHOS.filter(w => w.servicos.includes(s.id) || (s.id === "edicao" && w.servicos.includes("motion"))).sort((a, b) => (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0)).slice(0, 3);
+  // exemplos diferentes em cada serviço, para não repetir os mesmos vídeos
+  const EXEMPLOS = { producao: ["outubro-rosa", "bora-vamo", "funcross"], edicao: ["rayane-criminalista", "iguacu-black", "autoescola-v3"] };
+  const exemplos = id => (EXEMPLOS[id] || []).map(slug => TRABALHOS.find(w => w.slug === slug)).filter(Boolean);
+  $("#svc-list").innerHTML = SERVICOS.map((s, i) => { const ex = exemplos(s.id);
     return `<div class="sec-row rv"><div><span class="eyebrow">${i < 2 ? "Audiovisual" : "Imagem"}</span><h2 style="margin-top:10px">${esc(s.nome)}</h2><p>${esc(s.texto)}</p><ul>${s.itens.map(x => `<li>${esc(x)}</li>`).join("")}</ul><a class="lnk" href="${wa(`Olá! Quero saber mais sobre ${s.nome} da Visto Studio.`)}" target="_blank" rel="noopener">Conversar sobre ${esc(s.nome.toLowerCase())} ${NE}</a></div>
       <div class="ex">${ex.length ? ex.map((w, j) => card(w, j, "servico-" + s.id)).join("") : ""}</div></div>`; }).join("");
   const fseg = $("#f-seg"); fseg.innerHTML = `<option value="">Escolha</option>` + SEGMENTOS.map(s => `<option>${esc(s.nome)}</option>`).join("") + "<option>Outro</option>";
@@ -708,7 +711,7 @@ const WHATSAPP = "5581985357559";
     const w = TRABALHOS.find(x => x.slug === slug); if (!w) return;
     if (ctx === "destaques") { list = TRABALHOS.filter(x => x.destaque); ctxName = "Destaques"; backHref = "/"; }
     else if (ctx === "lista" && $("#v-work").classList.contains("on")) { list = current(); ctxName = W.seg ? seg(W.seg).nome : "Trabalhos"; backHref = location.pathname.startsWith("/projetos") ? lastPage : location.pathname; }
-    else if (ctx && ctx.startsWith("servico-")) { const id = ctx.slice(8); list = TRABALHOS.filter(x => x.servicos.includes(id) || (id === "edicao" && x.servicos.includes("motion"))); ctxName = SERVICOS.find(s => s.id === id).nome; backHref = "/servicos"; }
+    else if (ctx && ctx.startsWith("servico-")) { const id = ctx.slice(8); list = exemplos(id); ctxName = SERVICOS.find(s => s.id === id).nome; backHref = "/servicos"; }
     else { list = TRABALHOS.filter(x => x.segmento === w.segmento).sort(byOrder); ctxName = seg(w.segmento).nome; backHref = "/trabalhos/" + w.segmento; }
     if (!list.includes(w)) list = [w];
     idx = list.indexOf(w); origin = el ? el.querySelector(".frame") : null;
